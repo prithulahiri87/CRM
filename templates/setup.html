@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% block title %}Setup · TechLearn Academy{% endblock %}
+{% block main %}
+<div class="objects-page">
+  <div class="objects-crumb">Education operations&nbsp;&nbsp;/&nbsp;&nbsp;Setup</div>
+  <section class="objects-hero">
+    <div>
+      <small>SETUP & ACTIVITY</small>
+      <h1>Connected systems</h1>
+      <p>The console reads relational data from PostgreSQL, file pointers from lesson storage, and textbook chunks from the portal index.</p>
+    </div>
+  </section>
+  <div class="curriculum-stats">
+    <div class="stat-card"><span>PostgreSQL</span><strong class="green-text">{{ status.database }}</strong><small>Source of student, school, and module records</small></div>
+    <div class="stat-card"><span>Original files</span><strong class="blue-text">{{ status.files }}</strong><small>Lake storage pointers on lessons</small></div>
+    <div class="stat-card"><span>Textbook chunks</span><strong>{% if status.chunks is not none %}{{ status.chunks }}{% else %}—{% endif %}</strong><small>{{ status.chunk_label }}</small></div>
+    <div class="stat-card"><span>Last record change</span><strong>{{ status.synced }}</strong><small>Latest student, school, or progress update</small></div>
+  </div>
+</div>
+{% endblock %}

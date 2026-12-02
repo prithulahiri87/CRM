@@ -1,0 +1,9 @@
+{% extends "layout.html" %}
+{% block title %}Not found · TechLearn Academy{% endblock %}
+{% block main %}
+<div class="object-empty">
+  <b>{{ label }} not found</b>
+  <span>That record is not in PostgreSQL.</span>
+  <a class="button" href="/admin">Back to all objects</a>
+</div>
+{% endblock %}

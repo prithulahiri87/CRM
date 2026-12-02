@@ -1,0 +1,38 @@
+{% extends "layout.html" %}
+{% block title %}All Objects · TechLearn Academy{% endblock %}
+{% block main %}
+<div class="objects-page">
+  <div class="objects-crumb">Education operations&nbsp;&nbsp;/&nbsp;&nbsp;All Objects</div>
+  <section class="objects-hero">
+    <div class="objects-hero-icon"><img src="/assets/cc83c.svg" alt="" width="24" height="24" /></div>
+    <div>
+      <small>OBJECT DIRECTORY</small>
+      <h1>All Objects</h1>
+      <p>Open and manage every education portal object from one workspace. Counts come from PostgreSQL.</p>
+    </div>
+  </section>
+  <div class="object-groups">
+    {% for group in groups %}
+    <section class="object-group">
+      <div class="object-group-heading">
+        <h2>{{ group.title }}</h2>
+        <span>{{ group.objects|length }} objects</span>
+      </div>
+      <div class="object-grid">
+        {% for object in group.objects %}
+        <a class="object-card" href="{{ object.href }}">
+          <span class="object-card-icon"><img src="/assets/{{ icons[object.icon] }}" alt="" width="20" height="20" /></span>
+          <span class="object-card-copy">
+            <b>{{ object.name }}</b>
+            <small>{{ object.description }}</small>
+          </span>
+          <span class="object-count">{{ "{:,}".format(object.count) }}<small>records</small></span>
+          <i>›</i>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% macro badge(item) -%}
+<span class="badge {{ item.tone }}">{{ item.text }}</span>
+{%- endmacro %}
+
+{% macro cell(item) -%}
+  {% if item.badge %}{{ badge(item.badge) }}{% endif %}
+  {% if item.form %}
+  <form class="inline-form" method="post" action="{{ item.form.action }}">
+    <select name="{{ item.form.name }}" aria-label="Status">
+      {% for option in item.form.options %}
+      <option value="{{ option }}" {% if option == item.form.value %}selected{% endif %}>{{ option.replace('_', ' ') }}</option>
+      {% endfor %}
+    </select>
+    <button class="button" type="submit">Save</button>
+  </form>
+  {% elif item.href %}
+  <a href="{{ item.href }}">{{ item.text }}</a>
+  {% elif item.text is defined and not item.badge %}
+  {{ item.text }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro data_table(headers, rows) -%}
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>{% for header in headers %}<th>{{ header }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+      <tr>{% for item in row %}<td>{{ cell(item) }}</td>{% endfor %}</tr>
+      {% else %}
+      <tr><td colspan="{{ headers|length }}">No related records.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% macro panel(title, action) -%}
+<section class="panel">
+  <div class="panel-title">
+    <h3>{{ title }}</h3>
+    {% if action %}<span class="panel-action">{{ action }}</span>{% endif %}
+  </div>
+  {{ caller() }}
+</section>
+{%- endmacro %}

@@ -1,0 +1,210 @@
+{% extends "layout.html" %}
+{% import "macros.html" as ui %}
+{% block title %}{{ record.title }} · TechLearn Academy{% endblock %}
+{% block tab %}
+<a href="">
+  <img src="/assets/{{ icons[record.icon] }}" alt="" width="16" height="16" />
+  {{ record.title }}
+</a>
+{% endblock %}
+{% block main %}
+<div class="breadcrumb">
+  Education operations&nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="/admin/{{ record.kind }}s">{% if record.kind == 'student' %}Students{% elif record.kind == 'school' %}Schools{% else %}Modules{% endif %}</a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;{{ record.code }}
+</div>
+<section class="record-header">
+  <div class="record-icon {% if record.kind == 'module' %}purple{% else %}blue{% endif %}">
+    <img src="/assets/{{ icons[record.icon] }}" alt="" width="22" height="22" />
+  </div>
+  <div class="record-title">
+    <small>{{ record.eyebrow }}&nbsp;&nbsp;·&nbsp;&nbsp;{{ record.code }}</small>
+    <div>
+      <h1>{{ record.title }}</h1>
+      {{ ui.badge(record.status) }}
+    </div>
+  </div>
+  <div class="record-actions">
+    <a class="button" href="#edit-record">Edit</a>
+    <a class="button" href="#related">Related</a>
+  </div>
+  <div class="record-meta">
+    {% for label, value, href in record.meta %}
+    <div>
+      <small>{{ label }}</small>
+      <strong>{% if href %}<a href="{{ href }}">{{ value }}</a>{% else %}{{ value }}{% endif %}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+<div class="record-tabs" role="tablist">
+  <button type="button" class="active" data-tab="related">Related</button>
+  <button type="button" data-tab="details">Details</button>
+  <button type="button" data-tab="activity">Activity</button>
+  <span>Last updated {{ record.updated }}</span>
+</div>
+
+<div class="tab-page" id="tab-related">
+  <div class="stats">
+    {% for label, value, note, accent in record.stats %}
+    <div class="stat-card">
+      <span>{{ label }}</span>
+      <strong class="{{ accent }}">{{ value }}</strong>
+      <small>{{ note }}</small>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="content-grid">
+    <div class="primary-column">
+      {% for group in record.related %}
+      <section class="panel" {% if loop.first %}id="related"{% endif %}>
+        <div class="panel-title"><h3>{{ group.title }}</h3></div>
+        {{ ui.data_table(group.headers, group.rows) }}
+      </section>
+      {% endfor %}
+    </div>
+    <aside class="secondary-column">
+      <section class="panel">
+        <div class="panel-title"><h3>Data sources</h3></div>
+        <div class="settings-list">
+          {% for source in record.sources %}
+          <div><span>{{ source.label }}</span><b>{{ source.value }}</b></div>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h3>Original files</h3></div>
+        {% if record.files %}
+          {% for file in record.files[:4] %}
+          <div class="file-card">
+            <span>FILE</span>
+            <div>
+              <b>{{ file.name }}</b>
+              <small>{{ file.detail }}</small>
+              <small>{{ file.uri }}</small>
+            </div>
+          </div>
+          {% endfor %}
+          {% if record.files|length > 4 %}<p class="muted file-more">{{ record.files|length - 4 }} more files on this record.</p>{% endif %}
+        {% else %}
+          <p class="muted">No storage pointer is saved on this record.</p>
+        {% endif %}
+        {% if record.file_form and record.file_form.lessons %}
+        <form class="stack-form" method="post" action="{{ record.file_form.action }}">
+          <label>Lesson
+            <select name="lesson_id" required>
+              {% for lesson in record.file_form.lessons %}
+              <option value="{{ lesson.id }}">{{ lesson.title }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Kind
+            <select name="kind">
+              <option value="video">video</option>
+              <option value="ppt">ppt</option>
+              <option value="file" selected>file</option>
+            </select>
+          </label>
+          <label>File name<input name="file_name" required maxlength="120" placeholder="notes.txt" /></label>
+          <label>Storage URI<input name="storage_uri" required maxlength="400" placeholder="lake://edulake/raw/..." /></label>
+          <button class="button primary" type="submit">Save file pointer</button>
+        </form>
+        {% endif %}
+      </section>
+      {% if record.kind == "module" %}
+      <section class="panel">
+        <div class="panel-title"><h3>Textbook chunks</h3></div>
+        <form class="stack-form" method="get">
+          <label>Search this module's index
+            <input name="chunk_q" value="{{ record.chunk_query }}" maxlength="300" />
+          </label>
+          <button class="button" type="submit">Search chunks</button>
+        </form>
+        {% for chunk in record.chunks %}
+        <article class="chunk">
+          <b>{{ chunk.source }}{% if chunk.score %} · {{ chunk.score }}{% endif %}</b>
+          <p>{{ chunk.text }}</p>
+        </article>
+        {% else %}
+        <p class="muted">No textbook chunks matched this search.</p>
+        {% endfor %}
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+
+<div class="tab-page" id="tab-details" hidden>
+  <div class="details-layout">
+    <section class="panel">
+      <div class="panel-title"><h3>{{ record.eyebrow|title }} information</h3></div>
+      <div class="details-grid">
+        {% for label, value in record.fields %}
+        <div class="detail-field"><small>{{ label }}</small><strong>{{ value }}</strong></div>
+        {% endfor %}
+      </div>
+    </section>
+    <div class="details-side">
+      <section class="panel" id="edit-record">
+        <div class="panel-title"><h3>Edit record</h3></div>
+        <form class="stack-form" method="post" action="{{ record.edit.action }}">
+          {% for field in record.edit.fields %}
+          <label>{{ field.label }}
+            {% if field.options %}
+            <select name="{{ field.name }}">
+              {% for option in field.options %}
+              <option value="{{ option }}" {% if option == field.value %}selected{% endif %}>{{ option }}</option>
+              {% endfor %}
+            </select>
+            {% elif field.choices %}
+            <select name="{{ field.name }}">
+              {% for value, label in field.choices %}
+              <option value="{{ value }}" {% if value == field.value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            {% else %}
+            <input name="{{ field.name }}" value="{{ field.value }}" maxlength="600" />
+            {% endif %}
+          </label>
+          {% endfor %}
+          <button class="button primary" type="submit">Save</button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="tab-page" id="tab-activity" hidden>
+  <div class="activity-layout">
+    <section class="panel">
+      <div class="panel-title"><h3>Activity history</h3></div>
+      <div class="activity-heading">
+        <div>
+          <h4>All record activity</h4>
+          <p>Created and updated timestamps from PostgreSQL, plus related enrollment and progress rows.</p>
+        </div>
+      </div>
+      <div class="timeline">
+        {% for title, detail, when in record.activity %}
+        <div class="timeline-item">
+          <i class="{% if loop.first %}current{% endif %}"></i>
+          <b>{{ title }}</b>
+          <span>{{ detail }}</span>
+          <small>{{ when }}</small>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <aside class="activity-side">
+      <section class="panel">
+        <div class="panel-title"><h3>Activity summary</h3></div>
+        <div class="activity-counts">
+          <div><strong>{{ record.activity|length }}</strong><span>Events on this page</span></div>
+          <div><strong>{{ record.related|length }}</strong><span>Related lists</span></div>
+          <div><strong>{{ record.files|length }}</strong><span>Stored files</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

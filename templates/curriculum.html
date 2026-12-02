@@ -1,0 +1,85 @@
+{% extends "layout.html" %}
+{% block title %}Curriculum · TechLearn Academy{% endblock %}
+{% block main %}
+<div class="curriculum-page">
+  <div class="objects-crumb">Education operations&nbsp;&nbsp;/&nbsp;&nbsp;Curriculum</div>
+  <section class="curriculum-hero">
+    <div class="curriculum-icon"><img src="/assets/{{ icons.book }}" alt="" width="25" height="25" /></div>
+    <div>
+      <small>CURRICULUM WORKSPACE</small>
+      <h1>Curriculum</h1>
+      <p>Boards, subjects, and modules stored in the academy schema.</p>
+    </div>
+    <div class="list-header-actions"><a class="button primary" href="/admin/modules">Open modules</a></div>
+  </section>
+  <div class="curriculum-stats">
+    <div class="stat-card"><span>Modules</span><strong class="blue-text">{{ curriculum.module_total }}</strong><small>Across {{ curriculum.boards|length }} boards</small></div>
+    <div class="stat-card"><span>Subjects</span><strong>{{ curriculum.subject_total }}</strong><small>In the subject catalog</small></div>
+    <div class="stat-card"><span>Offerings with modules</span><strong>{{ curriculum.versions|length }}</strong><small>Shown below</small></div>
+    <div class="stat-card"><span>Boards</span><strong class="green-text">{{ curriculum.boards|length }}</strong><small>CBSE, ICSE, and WBBSE</small></div>
+  </div>
+  <div class="curriculum-layout">
+    <div class="primary-column">
+      <section class="panel">
+        <div class="panel-title"><h3>Curriculum offerings</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Curriculum</th><th>Modules</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for row in curriculum.versions %}
+              <tr>
+                <td><a href="/admin/modules?q={{ row.subject|urlencode }}">{{ row.board }} · Class {{ row.grade }} · {{ row.subject }}</a></td>
+                <td>{{ row.modules }}</td>
+                <td><span class="badge green">Published</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h3>Modules with files</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Module</th><th>Subject</th><th>Lessons</th><th>Files</th></tr></thead>
+            <tbody>
+              {% for row in curriculum.modules %}
+              <tr>
+                <td><a href="/admin/modules/{{ row.id }}">{{ row.title }}</a></td>
+                <td>{{ row.subject }}</td>
+                <td>{{ row.lessons }}</td>
+                <td>{{ row.files }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    <aside class="secondary-column">
+      <section class="panel">
+        <div class="panel-title"><h3>Boards & grades</h3></div>
+        <div class="curriculum-list">
+          {% for board in curriculum.boards %}
+          <a href="/admin/modules?q={{ board.code }}">
+            <span><b>{{ board.code }}</b><small>{{ board.name }}</small></span>
+            <strong>{{ board.classes }} classes · {{ board.modules }} modules</strong>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><h3>Subjects</h3></div>
+        <div class="subject-grid">
+          {% for subject in curriculum.subjects %}
+          <a href="/admin/modules?q={{ subject.name|urlencode }}">
+            <b>{{ subject.name }}</b>
+            <small>{{ subject.modules }} modules</small>
+          </a>
+          {% endfor %}
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}

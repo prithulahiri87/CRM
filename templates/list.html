@@ -1,0 +1,197 @@
+{% extends "layout.html" %}
+{% set names = {
+  "students": ("Students", "Learner profiles, school, and curriculum enrollment", "users"),
+  "schools": ("Schools", "School accounts, campus, and billing ownership", "grid"),
+  "modules": ("Modules", "Lessons, assignments, quizzes, and labs", "book"),
+  "files": ("Knowledge Studio", "Upload a PDF, Word, or text file for a board, class, and module", "file")
+} %}
+{% set meta = names.get(kind, (listing.name, listing.description, listing.icon)) %}
+{% block title %}{{ meta[0] }} · TechLearn Academy{% endblock %}
+{% block main %}
+<div class="object-list-page">
+  <div class="objects-crumb"><a href="/admin">All Objects</a>&nbsp;&nbsp;/&nbsp;&nbsp;{{ meta[0] }}</div>
+  <section class="list-header">
+    <div class="object-card-icon"><img src="/assets/{{ icons[meta[2]] }}" alt="" width="23" height="23" /></div>
+    <div>
+      <small>OBJECT</small>
+      <h1>{{ meta[0] }}</h1>
+      <p>{{ meta[1] }}</p>
+    </div>
+    {% if kind == "files" %}
+    <div class="list-header-actions">
+      <a class="button primary" href="#knowledge-upload">Upload file</a>
+    </div>
+    {% endif %}
+  </section>
+  {% if kind == "files" %}
+  <section class="panel create-panel" id="knowledge-upload">
+    <div class="panel-title"><h3>Upload to Qdrant</h3></div>
+    <p class="muted">Choose the board, class, and module. PDF, Word (.docx), and text files are chunked and stored as vectors in Qdrant.</p>
+    <form class="create-form" method="post" action="/admin/files/upload" enctype="multipart/form-data">
+      <label>Board
+        <select name="board_id" id="knowledge-board" required>
+          <option value="">Choose a board</option>
+          {% for board in catalog.boards %}
+          <option value="{{ board.id }}">{{ board.code }} · {{ board.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Class
+        <select name="class_id" id="knowledge-class" required>
+          <option value="">Choose a class</option>
+          {% for school_class in catalog.classes %}
+          <option value="{{ school_class.id }}">{{ school_class.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Module
+        <select name="module_id" id="knowledge-module" required>
+          <option value="">Choose a module</option>
+          {% for module in catalog.modules %}
+          <option value="{{ module.id }}">{{ module.subject }} · {{ module.title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>File
+        <input name="upload" type="file" required accept=".pdf,.docx,.txt,.text,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" />
+      </label>
+      <button class="button primary" type="submit">Upload and create vectors</button>
+    </form>
+    <script type="application/json" id="knowledge-catalog">{{ catalog|tojson }}</script>
+  </section>
+  {% endif %}
+  <section class="list-panel">
+    <div class="list-view-title">
+      <div>
+        <small>LIST VIEW</small>
+        <h2>All {{ meta[0] }}</h2>
+      </div>
+    </div>
+    <form class="list-toolbar" method="get">
+      <label class="object-search">
+        <img src="/assets/266db.svg" alt="" width="16" height="16" />
+        <input name="q" value="{{ listing.query }}" placeholder="Search {{ meta[0]|lower }}…" aria-label="Search {{ meta[0] }}" />
+      </label>
+      <button class="filter-button" type="submit">Search</button>
+      <span>{{ listing.shown }} of {{ listing.total }} records</span>
+    </form>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>{{ meta[0] }}</th>
+            <th>Record</th>
+            <th>Status</th>
+            <th>Related</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in listing.rows %}
+          <tr>
+            <td>{% if row.href %}<a class="record-link" href="{{ row.href }}">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}</td>
+            <td>{{ row.code }}</td>
+            <td><span class="badge {{ row.status.tone }}">{{ row.status.text }}</span></td>
+            <td>{{ row.owner }}</td>
+            <td>{{ row.modified }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No records match this search.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% if kind == "students" %}
+  <section class="panel create-panel">
+    <div class="panel-title"><h3>New student</h3></div>
+    <form class="create-form" method="post" action="/admin/students">
+      <label>First name<input name="first_name" required maxlength="80" /></label>
+      <label>Last name<input name="last_name" required maxlength="80" /></label>
+      <label>Grade<input name="grade_level" maxlength="20" /></label>
+      <label>School
+        <select name="account_id" required>
+          <option value="">Choose a school</option>
+          {% for school in listing.schools %}
+          <option value="{{ school.id }}">{{ school.name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Status
+        <select name="enrollment_status">
+          <option>Applicant</option>
+          <option>Enrolled</option>
+          <option>Waitlisted</option>
+          <option>Withdrawn</option>
+        </select>
+      </label>
+      <button class="button primary" type="submit">Create student</button>
+    </form>
+  </section>
+  {% elif kind == "schools" %}
+  <section class="panel create-panel">
+    <div class="panel-title"><h3>New school</h3></div>
+    <form class="create-form" method="post" action="/admin/schools">
+      <label>School name<input name="name" required maxlength="160" /></label>
+      <label>City<input name="billing_city" maxlength="80" /></label>
+      <label>State<input name="billing_state" maxlength="80" /></label>
+      <label>Phone<input name="phone" maxlength="40" /></label>
+      <button class="button primary" type="submit">Create school</button>
+    </form>
+  </section>
+  {% elif kind == "files" %}
+  <section class="list-panel">
+    <div class="list-view-title">
+      <div>
+        <small>QDRANT</small>
+        <h2>Indexed files</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File</th>
+            <th>Board</th>
+            <th>Class</th>
+            <th>Module</th>
+            <th>Vectors</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in indexed %}
+          <tr>
+            <td>{{ row.file_name }}</td>
+            <td>{{ row.board }}</td>
+            <td>{{ row.class_name }}</td>
+            <td>{% if row.module_id %}<a class="record-link" href="/admin/modules/{{ row.module_id }}">{{ row.module_title }}</a>{% else %}{{ row.module_title }}{% endif %}</td>
+            <td>{{ row.chunks }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5">No files have been indexed in Qdrant yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% elif kind == "modules" %}
+  <section class="panel create-panel">
+    <div class="panel-title"><h3>New module</h3></div>
+    <form class="create-form" method="post" action="/admin/modules">
+      <label>Class and subject
+        <select name="offering_id" required>
+          <option value="">Choose an offering</option>
+          {% for offering in listing.offerings %}
+          <option value="{{ offering.id }}">{{ offering.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Title<input name="title" required maxlength="160" /></label>
+      <label>Summary<input name="summary" maxlength="600" /></label>
+      <button class="button primary" type="submit">Create module</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
